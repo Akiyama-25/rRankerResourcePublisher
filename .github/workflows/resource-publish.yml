@@ -211,7 +211,7 @@ jobs:
           retention-days: 90
   upload:
     needs: prepare
-    if: inputs.execute && inputs.game != 'kyou' && fromJSON(needs.prepare.outputs.shards) > 0
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && inputs.execute && inputs.game != 'kyou' && fromJSON(needs.prepare.outputs.shards) > 0 }}
     strategy:
       fail-fast: false
       max-parallel: 8
