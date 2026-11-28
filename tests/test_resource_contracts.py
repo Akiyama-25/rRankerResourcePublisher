@@ -21,7 +21,7 @@ class ResourceContracts(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.s3 = S3()
-        for context in (patch.dict(os.environ, {"S3_ENDPOINT": "https://example.test", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "S3_BUCKET_NAME": "rranker-rizline-data"}),
+        for context in (patch.dict(os.environ, {"S3_ENDPOINT": "https://example.test", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "S3_BUCKET_NAME": "r-ranker-bucket"}),
                         patch("publisher.storage.boto3.client", return_value=self.s3),
                         patch("publisher.storage.time.sleep")):
             context.start()
@@ -74,7 +74,7 @@ class ResourceContracts(unittest.TestCase):
         self.s3.seed("kyou/latest/manifest.json", encode(manifest))
         for name in KYOU_FILES:
             self.s3.seed(f"kyou/latest/{name}", b"[]")
-        with patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data"}):
+        with patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket"}):
             with self.assertRaisesRegex(ValueError, "Kyou row count mismatch: songs.json"):
                 migration_candidate("kyou", self.root)
         self.assertEqual(self.s3.writes, [])
@@ -93,7 +93,7 @@ class ResourceContracts(unittest.TestCase):
         receipts = [upload_shard(plan, row["id"], output / f"shard-{row['id']}", output / f"receipt-{row['id']}.json") for row in plan["shards"]]
         return plan, receipts
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_serialized_workflow_publishes_and_verifies_release(self):
         finalize(*self.kyou_plan("base", migration=True))
         plan, receipts = self.kyou_plan("updated")
@@ -111,7 +111,7 @@ class ResourceContracts(unittest.TestCase):
             self.assertEqual(row["CacheControl"], "public,max-age=31536000,immutable")
         self.assertEqual(self.s3.objects["kyou/latest.json"]["CacheControl"], "no-cache,no-store,must-revalidate")
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_access_denied_keeps_published_release(self):
         finalize(*self.kyou_plan("base", migration=True))
         original = copy.deepcopy(self.s3.objects)
@@ -119,7 +119,7 @@ class ResourceContracts(unittest.TestCase):
             self.kyou_plan("updated")
         self.assertEqual(self.s3.objects, original)
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_upload_failure_keeps_pointer_and_retry_publishes_metadata(self):
         finalize(*self.kyou_plan("base", migration=True))
         original = self.s3.objects["kyou/latest.json"]["Body"]
@@ -135,7 +135,7 @@ class ResourceContracts(unittest.TestCase):
         self.assertEqual(self.s3.objects[key]["Metadata"]["sha256"], digest(encode(["updated"])))
         self.assertEqual(self.s3.objects[key]["CacheControl"], "public,max-age=31536000,immutable")
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_upload_corruption_prevents_publication(self):
         finalize(*self.kyou_plan("base", migration=True))
         original = self.s3.objects["kyou/latest.json"]["Body"]
@@ -147,7 +147,7 @@ class ResourceContracts(unittest.TestCase):
             self.kyou_plan("updated")
         self.assertEqual(self.s3.objects["kyou/latest.json"]["Body"], original)
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_refuses_pointer_update_outside_serialized_workflow(self):
         finalize(*self.kyou_plan("base", migration=True))
         original = self.s3.objects["kyou/latest.json"]["Body"]
@@ -157,7 +157,7 @@ class ResourceContracts(unittest.TestCase):
                 finalize(plan, receipts)
         self.assertEqual(self.s3.objects["kyou/latest.json"]["Body"], original)
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "false"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "false"})
     def test_kyou_cloud_publication_requires_the_verified_own_master_origin(self):
         plan, receipts = self.kyou_plan("base", migration=True)
         origin = "kckc7887/rRankerResourcePublisher/.github/workflows/kyou.yml@refs/heads/master"
@@ -169,7 +169,7 @@ class ResourceContracts(unittest.TestCase):
             finalize(plan, receipts, github_workflow=origin.replace("refs/heads/master", "refs/heads/other"))
         self.assertEqual(self.s3.objects["kyou/latest.json"]["Body"], original)
 
-    @patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
+    @patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "GITHUB_ACTIONS": "true", "GITHUB_REPOSITORY": "example/publisher", "GITHUB_WORKFLOW_REF": "example/publisher/.github/workflows/kyou.yml@refs/heads/master"})
     def test_kyou_rechecks_baseline_after_manifest_write(self):
         finalize(*self.kyou_plan("base", migration=True))
         plan, receipts = self.kyou_plan("updated")

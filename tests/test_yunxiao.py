@@ -109,7 +109,7 @@ class YunxiaoUploadTests(unittest.TestCase):
         self.enterContext(patch("publisher.storage.boto3.client", return_value=self.s3))
         self.enterContext(patch("publisher.storage.time.sleep"))
         self.enterContext(patch.dict(os.environ, {
-            "S3_BUCKET_NAME": "rranker-phigros-data", "S3_ENDPOINT": "https://storage.example",
+            "S3_BUCKET_NAME": "r-ranker-bucket", "S3_ENDPOINT": "https://storage.example",
             "S3_ACCESS_KEY_ID": "access", "S3_SECRET_ACCESS_KEY": "secret",
             "GITHUB_ARTIFACT_TOKEN": "private-artifact-token", "PUBLISHER_SHA": SHA,
         }))

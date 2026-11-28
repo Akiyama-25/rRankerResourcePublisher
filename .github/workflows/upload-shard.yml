@@ -5,9 +5,6 @@ on:
       game:
         type: string
         required: true
-      environment:
-        type: string
-        required: true
       shard:
         type: number
         required: true
@@ -23,7 +20,6 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
     timeout-minutes: 90
     outputs:
       cloud_fallback: ${{ steps.upload.outputs.cloud_fallback }}

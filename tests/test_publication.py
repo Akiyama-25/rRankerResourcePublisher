@@ -91,7 +91,7 @@ class PublicationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.s3 = S3()
-        self.env = patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "S3_ENDPOINT": "https://s3.example", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test"})
+        self.env = patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "S3_ENDPOINT": "https://s3.example", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test"})
         self.env.start()
         self.addCleanup(self.env.stop)
         mocked = patch("publisher.storage.boto3.client", return_value=self.s3)

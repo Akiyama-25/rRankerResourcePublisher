@@ -21,7 +21,6 @@ jobs:
   publish:
     if: github.event_name != 'schedule' || vars.RESOURCE_SCHEDULES_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: S3_BUCKET_MAIMAI
     timeout-minutes: 360
     env:
       PYTHONUTF8: '1'
@@ -72,10 +71,10 @@ jobs:
           if [ "$REFRESH" = true ]; then args+=(--refresh); fi
           python -m publisher dxtag --output work/dxtag "${args[@]}"
       - name: Fail invalid DXTag publications
-        if: steps.publish.outcome == 'failure' && steps.publish.outputs.cloud_fallback != 'true'
+        if: steps.publish.outcome == 'failure' && (steps.publish.outputs.cloud_fallback != 'true' || vars.YUNXIAO_ENDPOINT == '')
         run: exit 1
       - uses: actions/upload-artifact@v7
-        if: steps.publish.outputs.cloud_fallback == 'true'
+        if: steps.publish.outputs.cloud_fallback == 'true' && vars.YUNXIAO_ENDPOINT != ''
         with:
           name: dxtag-prepared-${{ github.run_attempt }}
           path: |
@@ -84,7 +83,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Retry prepared DXTag uploads through Yunxiao
-        if: steps.publish.outputs.cloud_fallback == 'true'
+        if: steps.publish.outputs.cloud_fallback == 'true' && vars.YUNXIAO_ENDPOINT != ''
         env:
           PUBLICATION_ATTEMPT: ${{ github.run_attempt }}
           YUNXIAO_ENDPOINT: ${{ vars.YUNXIAO_ENDPOINT }}

@@ -35,7 +35,7 @@ class ApkTests(unittest.TestCase):
             self.release["assets"].append(asset)
             self.s3.seed(f"release/0.3.0/{asset['name']}", data)
         for context in (
-            patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker", "S3_ENDPOINT": "https://example.test", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "ANDROID_HOME": str(self.root / "sdk")}),
+            patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "S3_ENDPOINT": "https://example.test", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "ANDROID_HOME": str(self.root / "sdk")}),
             patch("publisher.storage.boto3.client", return_value=self.s3),
             patch("publisher.apk.github", side_effect=lambda path: copy.deepcopy(self.release)),
             patch("publisher.apk.subprocess.check_output", side_effect=self.tool_output),

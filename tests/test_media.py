@@ -49,7 +49,7 @@ class MediaTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         self.s3 = S3()
-        for context in (patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-phigros-data", "S3_ENDPOINT": "https://example.test",
+        for context in (patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "S3_ENDPOINT": "https://example.test",
                                                "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test"}),
                         patch("publisher.storage.boto3.client", return_value=self.s3)):
             context.start()

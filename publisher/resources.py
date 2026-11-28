@@ -90,7 +90,7 @@ def normalize(game, legacy, assets, output, catalog=None):
     return {"manifest": manifest, "pointer": pointer, "objects": objects}
 
 
-def local_candidate(game, root, output):
+def local_candidate(game, root, output, *, bootstrap=False):
     root = Path(root).resolve()
     if game == "kyou":
         manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
@@ -124,8 +124,8 @@ def local_candidate(game, root, output):
     if game == "phigros":
         from .publication import read_release
         storage = Storage(game)
-        baseline = read_release(storage, game)
-        reuse_media(assets, storage, baseline["manifest"])
+        baseline = read_release(storage, game, required=not bootstrap)
+        reuse_media(assets, storage, baseline["manifest"] if baseline else {"assets": []})
     return normalize(game, manifest, assets, output, catalog)
 
 

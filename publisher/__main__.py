@@ -26,6 +26,7 @@ def main():
             command.add_argument("--output", type=Path, default=Path("work/publication"))
         if name == "prepare":
             command.add_argument("--input", type=Path, required=True)
+            command.add_argument("--bootstrap", action="store_true")
         if name == "gc":
             command.add_argument("--execute", action="store_true")
     shard = commands.add_parser("shard")
@@ -60,8 +61,9 @@ def main():
                 cloud_fallback_output()
     elif args.command in ("prepare", "migrate"):
         migration = args.command == "migrate"
-        candidate = migration_candidate(args.game, args.output / "metadata") if migration else local_candidate(args.game, args.input, args.output / "metadata")
-        plan = prepare(args.game, candidate, args.output, migration=migration)
+        bootstrap = getattr(args, "bootstrap", False)
+        candidate = migration_candidate(args.game, args.output / "metadata") if migration else local_candidate(args.game, args.input, args.output / "metadata", bootstrap=bootstrap)
+        plan = prepare(args.game, candidate, args.output, migration=migration, bootstrap=bootstrap)
         result = {"id": plan["id"], "unchanged": plan["unchanged"], "summary": plan["summary"],
                   "shards": [{"id": row["id"], "bytes": row["bytes"], "count": len(row["keys"])} for row in plan["shards"]]}
         if path := os.environ.get("GITHUB_OUTPUT"):

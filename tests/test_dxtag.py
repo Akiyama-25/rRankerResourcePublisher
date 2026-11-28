@@ -55,7 +55,7 @@ class DxtagTests(unittest.TestCase):
             {"id": 100018, "difficulties": {"standard": [{}], "dx": [{}], "utage": [{}]}},
         ]}
         for context in (
-            patch.dict(os.environ, {"S3_BUCKET_NAME": "rranker-maimai-data", "S3_ENDPOINT": "https://s3.example", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "DXTAG_ROOT": "DXTag"}),
+            patch.dict(os.environ, {"S3_BUCKET_NAME": "r-ranker-bucket", "S3_ENDPOINT": "https://s3.example", "S3_ACCESS_KEY_ID": "test", "S3_SECRET_ACCESS_KEY": "test", "DXTAG_ROOT": "DXTag"}),
             patch("publisher.storage.boto3.client", return_value=self.s3),
             patch("publisher.dxtag.requests.get", side_effect=self.fetch),
             patch("publisher.dxtag.subprocess.run", side_effect=self.score),

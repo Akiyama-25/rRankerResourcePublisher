@@ -8,6 +8,10 @@ on:
         description: 实际发布；默认仅生成计划
         type: boolean
         default: false
+      bootstrap:
+        description: 首次空桶冷启动（尚无 latest.json 时勾选）
+        type: boolean
+        default: false
       migrate:
         description: 仅迁移当前桶内资源，跳过上游解析
         type: boolean
@@ -23,7 +27,7 @@ jobs:
     uses: ./.github/workflows/resource-publish.yml
     with:
       game: rizline
-      environment: S3_BUCKET_RIZLINE
       execute: ${{ github.event_name == 'schedule' || inputs.execute }}
+      bootstrap: ${{ inputs.bootstrap || false }}
       migrate: ${{ inputs.migrate || false }}
     secrets: inherit

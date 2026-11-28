@@ -21,7 +21,13 @@ CATEGORIES = {
     "rizline": {"covers", "audio", "charts", "metadata"},
     "kyou": {"data"},
 }
-BUCKETS = {"phigros": "rranker-phigros-data", "kyou": "rranker-phigros-data", "rizline": "rranker-rizline-data", "apk": "rranker", "dxtag": "rranker-maimai-data"}
+BUCKETS = {
+    "phigros": "r-ranker-bucket",
+    "kyou": "r-ranker-bucket",
+    "rizline": "r-ranker-bucket",
+    "apk": "r-ranker-bucket",
+    "dxtag": "r-ranker-bucket",
+}
 
 
 def encode(value):
@@ -113,8 +119,8 @@ class Storage:
             "s3", endpoint_url=endpoint,
             aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
             aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
-            region_name=os.environ.get("S3_REGION", "us-east-1"),
-            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual" if game == "kyou" else "path"},
+            region_name=os.environ.get("S3_REGION", "auto"),
+            config=Config(signature_version="s3v4", s3={"addressing_style": os.environ.get("S3_ADDRESSING_STYLE", "path")},
                           retries={"max_attempts": 4, "mode": "standard"}, max_pool_connections=16,
                           request_checksum_calculation="when_required", response_checksum_validation="when_required"),
         )
