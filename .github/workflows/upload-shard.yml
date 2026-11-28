@@ -20,6 +20,7 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    environment: rRanker
     timeout-minutes: 90
     outputs:
       cloud_fallback: ${{ steps.upload.outputs.cloud_fallback }}
@@ -52,11 +53,11 @@ jobs:
         env:
           SHARD: ${{ inputs.shard }}
           S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
-          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME || secrets.S3_BUCKET_NAME }}
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
       - name: Fail invalid resource uploads
-        if: steps.upload.outcome == 'failure' && steps.upload.outputs.cloud_fallback != 'true'
+        if: steps.upload.outcome == 'failure' && (steps.upload.outputs.cloud_fallback != 'true' || vars.YUNXIAO_ENDPOINT == '')
         run: exit 1
       - uses: actions/upload-artifact@v7
         if: steps.upload.outcome == 'success'

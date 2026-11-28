@@ -18,9 +18,27 @@ concurrency:
   group: resource-dxtag
   cancel-in-progress: false
 jobs:
-  publish:
-    if: github.event_name != 'schedule' || vars.RESOURCE_SCHEDULES_ENABLED == 'true'
+  schedule-gate:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    environment: rRanker
+    outputs:
+      enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - id: check
+        env:
+          SCHEDULES_ENABLED: ${{ vars.RESOURCE_SCHEDULES_ENABLED }}
+        run: |
+          if [ "$SCHEDULES_ENABLED" = true ]; then
+            printf 'enabled=true\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'enabled=false\n' >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: schedule-gate
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || (needs.schedule-gate.result == 'success' && needs.schedule-gate.outputs.enabled == 'true')) }}
+    runs-on: ubuntu-latest
+    environment: rRanker
     timeout-minutes: 360
     env:
       PYTHONUTF8: '1'
@@ -62,7 +80,7 @@ jobs:
           REFRESH: ${{ inputs.refresh }}
           DXTAG_ROOT: ${{ github.workspace }}/DXTag
           S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
-          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME || secrets.S3_BUCKET_NAME }}
           S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: |

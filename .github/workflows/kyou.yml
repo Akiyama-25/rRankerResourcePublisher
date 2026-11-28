@@ -23,7 +23,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.event_name != 'schedule' || vars.RESOURCE_SCHEDULES_ENABLED == 'true'
     uses: ./.github/workflows/resource-publish.yml
     with:
       game: kyou
